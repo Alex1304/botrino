@@ -42,6 +42,7 @@
                         <include>**/*.xml</include>
                         <include>**/*.json</include>
                         <include>**/*.cmd</include>
+                        <include>**/*.txt</include>
                     </includes>
                 </fileSet>
             </fileSets>
