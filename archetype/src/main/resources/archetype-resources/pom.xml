@@ -131,7 +131,6 @@
                                     <copy todir="\${symbol_dollar}{delivery.directory}">
                                         <fileset dir="\${symbol_dollar}{app.build.directory}/resources" />
                                     </copy>
-                                    <zip basedir="\${symbol_dollar}{delivery.directory}/.." includes="\${symbol_dollar}{delivery.name}/**/*" destfile="\${symbol_dollar}{delivery.directory}.zip" />
                                 </target>
                             </configuration>
                         </execution>
