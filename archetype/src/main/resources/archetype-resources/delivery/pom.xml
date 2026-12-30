@@ -10,15 +10,12 @@
         <version>${version}</version>
     </parent>
     <artifactId>${artifactId}</artifactId>
-    <packaging>jlink</packaging>
+    <packaging>pom</packaging>
 
     <build>
         <plugins>
             <plugin>
                 <artifactId>maven-jlink-plugin</artifactId>
-            </plugin>
-            <plugin>
-                <artifactId>maven-antrun-plugin</artifactId>
             </plugin>
             <plugin>
                 <artifactId>maven-install-plugin</artifactId>
@@ -44,6 +41,18 @@
             <build>
                 <plugins>
                     <plugin>
+                        <artifactId>maven-jlink-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>jlink</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jlink</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
                         <artifactId>maven-antrun-plugin</artifactId>
                         <executions>
                             <execution>
@@ -54,7 +63,31 @@
                                 </goals>
                                 <configuration>
                                     <target>
-                                        <zip basedir="${symbol_dollar}{delivery.directory}/.." includes="${symbol_dollar}{delivery.name}/**/*" destfile="${symbol_dollar}{delivery.directory}.zip" />
+                                        <delete dir="${symbol_dollar}{delivery.directory}" />
+                                        <delete file="${symbol_dollar}{project.build.directory}/${symbol_dollar}{project.build.finalName}.zip" />
+                                        <move file="${symbol_dollar}{project.build.directory}/maven-jlink/default"
+                                              tofile="${symbol_dollar}{delivery.directory}" force="true" />
+                                        <copy todir="${symbol_dollar}{delivery.directory}/modules">
+                                            <fileset dir="${symbol_dollar}{app.build.directory}/dependency" />
+                                            <fileset file="${symbol_dollar}{app.build.directory}/*.jar" />
+                                        </copy>
+                                        <copy todir="${symbol_dollar}{delivery.directory}">
+                                            <fileset dir="${symbol_dollar}{app.build.directory}/resources" />
+                                        </copy>
+                                        <chmod perm="u+x">
+                                            <fileset dir="${symbol_dollar}{delivery.directory}/bin" includes="*" />
+                                            <fileset file="${symbol_dollar}{delivery.directory}/lib/jspawnhelper" />
+                                        </chmod>
+                                        <zip destfile="${symbol_dollar}{delivery.directory}.zip">
+                                            <zipfileset dir="${symbol_dollar}{delivery.directory}" prefix="${symbol_dollar}{delivery.name}" filemode="755">
+                                                <include name="bin/**" />
+                                                <include name="lib/jspawnhelper" />
+                                            </zipfileset>
+                                            <zipfileset dir="${symbol_dollar}{delivery.directory}" prefix="${symbol_dollar}{delivery.name}">
+                                                <exclude name="bin/**" />
+                                                <exclude name="lib/jspawnhelper" />
+                                            </zipfileset>
+                                        </zip>
                                     </target>
                                 </configuration>
                             </execution>
@@ -68,6 +101,29 @@
             <build>
                 <plugins>
                     <plugin>
+                        <artifactId>maven-install-plugin</artifactId>
+                        <version>3.1.3</version>
+                        <executions>
+                            <execution>
+                                <id>install-launcher-for-jlink</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>install-file</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>false</skip>
+                                    <file>${symbol_dollar}{project.basedir}/../launcher/target/${rootArtifactId}-launcher-${symbol_dollar}{project.version}.jar</file>
+                                    <groupId>${symbol_dollar}{project.groupId}</groupId>
+                                    <artifactId>${rootArtifactId}-launcher</artifactId>
+                                    <version>${symbol_dollar}{project.version}</version>
+                                    <packaging>jar</packaging>
+                                    <generatePom>true</generatePom>
+                                    <localRepositoryPath>${symbol_dollar}{project.build.directory}/docker-jlink-context/repo</localRepositoryPath>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
                         <artifactId>maven-antrun-plugin</artifactId>
                         <executions>
                             <execution>
@@ -78,49 +134,64 @@
                                 </goals>
                                 <configuration>
                                     <target>
-                                        <fail message="Assembled delivery directory is missing: ${symbol_dollar}{delivery.directory}">
-                                            <condition>
-                                                <not>
-                                                    <available file="${symbol_dollar}{delivery.directory}" type="dir" />
-                                                </not>
-                                            </condition>
-                                        </fail>
-                                        <fail message="Launcher is missing: ${symbol_dollar}{delivery.directory}/bin/${symbol_dollar}{project.parent.artifactId}">
-                                            <condition>
-                                                <not>
-                                                    <available file="${symbol_dollar}{delivery.directory}/bin/${symbol_dollar}{project.parent.artifactId}" type="file" />
-                                                </not>
-                                            </condition>
-                                        </fail>
-                                        <delete dir="${symbol_dollar}{project.build.directory}/docker-context" quiet="true" />
-                                        <mkdir dir="${symbol_dollar}{project.build.directory}/docker-context/app" />
-                                        <mkdir dir="${symbol_dollar}{project.build.directory}/docker-context/libs" />
-                                        <exec executable="tar" failonerror="true" dir="${symbol_dollar}{delivery.directory}">
-                                            <arg value="-cf" />
-                                            <arg value="${symbol_dollar}{project.build.directory}/docker-context/app.tar" />
-                                            <arg value="--exclude=config.json" />
-                                            <arg value="--exclude=logback.xml" />
-                                            <arg value="--exclude=jvmArgs.txt" />
+                                        <mkdir dir="${symbol_dollar}{project.build.directory}/docker-jlink-context/delivery" />
+                                        <mkdir dir="${symbol_dollar}{project.build.directory}/docker-jlink-context/jars" />
+                                        <mkdir dir="${symbol_dollar}{project.build.directory}/docker-jlink-export" />
+                                        <copy file="${symbol_dollar}{project.basedir}/../pom.xml"
+                                              tofile="${symbol_dollar}{project.build.directory}/docker-jlink-context/pom.xml" />
+                                        <copy file="${symbol_dollar}{project.basedir}/pom.xml"
+                                              tofile="${symbol_dollar}{project.build.directory}/docker-jlink-context/delivery/pom.xml" />
+                                        <copy todir="${symbol_dollar}{project.build.directory}/docker-jlink-context/jars">
+                                            <fileset dir="${symbol_dollar}{app.build.directory}/dependency" />
+                                            <fileset file="${symbol_dollar}{app.build.directory}/*.jar" />
+                                        </copy>
+                                        <echo file="${symbol_dollar}{project.build.directory}/docker-jlink-context/Dockerfile.builder"><![CDATA[FROM debian:stable-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl tar gzip binutils \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL -o /tmp/jdk.tar.gz \
+        https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz \
+    && echo "0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4  /tmp/jdk.tar.gz" | sha256sum -c \
+    && mkdir -p /opt/jdk \
+    && tar -xzf /tmp/jdk.tar.gz -C /opt/jdk --strip-components=1 \
+    && rm /tmp/jdk.tar.gz
+RUN curl -fsSL -o /tmp/maven.tar.gz \
+        https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.3/apache-maven-3.10.3-bin.tar.gz \
+    && mkdir -p /opt/maven \
+    && tar -xzf /tmp/maven.tar.gz -C /opt/maven --strip-components=1 \
+    && rm /tmp/maven.tar.gz
+ENV JAVA_HOME=/opt/jdk
+ENV PATH=/opt/jdk/bin:/opt/maven/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WORKDIR /src
+COPY pom.xml /src/pom.xml
+COPY delivery/pom.xml /src/delivery/pom.xml
+COPY repo /src/repo
+COPY jars /src/jars
+RUN mvn -N -f delivery/pom.xml jlink:jlink -Dmaven.repo.local=/src/repo \
+    && mkdir -p /src/delivery/target/maven-jlink/default/modules \
+    && cp /src/jars/*.jar /src/delivery/target/maven-jlink/default/modules/
+FROM scratch
+COPY --from=0 /src/delivery/target/maven-jlink/default /
+]]></echo>
+                                        <exec executable="docker" failonerror="true" dir="${symbol_dollar}{project.build.directory}/docker-jlink-context">
+                                            <arg value="build" />
+                                            <arg value="-f" />
+                                            <arg value="Dockerfile.builder" />
+                                            <arg value="-o" />
+                                            <arg value="type=local,dest=${symbol_dollar}{project.build.directory}/docker-jlink-export" />
                                             <arg value="." />
                                         </exec>
-                                        <exec executable="tar" failonerror="true" dir="${symbol_dollar}{project.build.directory}/docker-context/app">
-                                            <arg value="-xf" />
-                                            <arg value="${symbol_dollar}{project.build.directory}/docker-context/app.tar" />
-                                        </exec>
-                                        <delete file="${symbol_dollar}{project.build.directory}/docker-context/app.tar" />
-                                        <exec executable="bash" failonerror="true">
-                                            <env key="DELIVERY_DIR" value="${symbol_dollar}{delivery.directory}" />
-                                            <env key="PARENT_ARTIFACT" value="${symbol_dollar}{project.parent.artifactId}" />
-                                            <env key="LIBS_DIR" value="${symbol_dollar}{project.build.directory}/docker-context/libs" />
-                                            <arg value="${symbol_dollar}{project.basedir}/copy-glibc-libs.sh" />
-                                        </exec>
+                                        <chmod perm="u+x">
+                                            <fileset dir="${symbol_dollar}{project.build.directory}/docker-jlink-export/bin" includes="*" />
+                                            <fileset file="${symbol_dollar}{project.build.directory}/docker-jlink-export/lib/jspawnhelper" />
+                                        </chmod>
                                         <exec executable="docker" failonerror="true">
                                             <arg value="build" />
                                             <arg value="-f" />
                                             <arg value="${symbol_dollar}{project.basedir}/Dockerfile" />
                                             <arg value="-t" />
                                             <arg value="${symbol_dollar}{project.artifactId}:${symbol_dollar}{project.version}" />
-                                            <arg value="${symbol_dollar}{project.build.directory}/docker-context" />
+                                            <arg value="${symbol_dollar}{project.build.directory}/docker-jlink-export" />
                                         </exec>
                                     </target>
                                 </configuration>

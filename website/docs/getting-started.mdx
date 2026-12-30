@@ -305,8 +305,9 @@ the `maven-jlink-plugin` configuration, you can see the following list of system
     <addModule>java.naming</addModule>
     <addModule>java.desktop</addModule>
     <addModule>jdk.crypto.ec</addModule>
+    <addModule>java.sql</addModule>
 </addModules>
 ```
 
-If your application needs another module from the JDK, for example `java.sql`, all you need to do is to edit this
+If your application needs another module from the JDK, for example `java.compiler`, all you need to do is to edit this
 configuration and add more `<addModule>` tags.
