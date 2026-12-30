@@ -66,6 +66,21 @@
                 </fileSet>
             </fileSets>
         </module>
-        <module id="\${rootArtifactId}-delivery" dir="delivery" name="\${rootArtifactId}-delivery"/>
+        <module id="\${rootArtifactId}-delivery" dir="delivery" name="\${rootArtifactId}-delivery">
+            <fileSets>
+                <fileSet filtered="true" encoding="UTF-8">
+                    <directory></directory>
+                    <includes>
+                        <include>Dockerfile</include>
+                    </includes>
+                </fileSet>
+                <fileSet filtered="false" encoding="UTF-8">
+                    <directory></directory>
+                    <includes>
+                        <include>copy-glibc-libs.sh</include>
+                    </includes>
+                </fileSet>
+            </fileSets>
+        </module>
     </modules>
 </archetype-descriptor>
