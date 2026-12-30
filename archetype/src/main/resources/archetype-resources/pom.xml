@@ -65,6 +65,7 @@
                             <addModule>java.naming</addModule>
                             <addModule>java.desktop</addModule>
                             <addModule>jdk.crypto.ec</addModule>
+                            <addModule>java.sql</addModule>
                         </addModules>
                         <sourceJdkModules>\${symbol_dollar}{jlink.jdk}</sourceJdkModules>
                         <stripDebug>true</stripDebug>
@@ -111,30 +112,6 @@
                 <plugin>
                     <artifactId>maven-antrun-plugin</artifactId>
                     <version>\${symbol_dollar}{plugin.antrun.version}</version>
-                    <executions>
-                        <execution>
-                            <id>antrun-archive</id>
-                            <phase>package</phase>
-                            <goals>
-                                <goal>run</goal>
-                            </goals>
-                            <configuration>
-                                <target>
-                                    <delete dir="\${symbol_dollar}{delivery.directory}" />
-                                    <delete file="\${symbol_dollar}{project.build.directory}/\${symbol_dollar}{project.build.finalName}.zip" />
-                                    <move file="\${symbol_dollar}{project.build.directory}/maven-jlink/default"
-                                          tofile="\${symbol_dollar}{delivery.directory}" force="true" />
-                                    <copy todir="\${symbol_dollar}{delivery.directory}/modules">
-                                        <fileset dir="\${symbol_dollar}{app.build.directory}/dependency" />
-                                        <fileset file="\${symbol_dollar}{app.build.directory}/*.jar" />
-                                    </copy>
-                                    <copy todir="\${symbol_dollar}{delivery.directory}">
-                                        <fileset dir="\${symbol_dollar}{app.build.directory}/resources" />
-                                    </copy>
-                                </target>
-                            </configuration>
-                        </execution>
-                    </executions>
                 </plugin>
             </plugins>
         </pluginManagement>

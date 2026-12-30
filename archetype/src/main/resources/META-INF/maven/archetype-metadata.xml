@@ -74,12 +74,6 @@
                         <include>Dockerfile</include>
                     </includes>
                 </fileSet>
-                <fileSet filtered="false" encoding="UTF-8">
-                    <directory></directory>
-                    <includes>
-                        <include>copy-glibc-libs.sh</include>
-                    </includes>
-                </fileSet>
             </fileSets>
         </module>
     </modules>
