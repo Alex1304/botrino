@@ -63,6 +63,73 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>docker</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>docker-delivery</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <target>
+                                        <fail message="Assembled delivery directory is missing: ${symbol_dollar}{delivery.directory}">
+                                            <condition>
+                                                <not>
+                                                    <available file="${symbol_dollar}{delivery.directory}" type="dir" />
+                                                </not>
+                                            </condition>
+                                        </fail>
+                                        <fail message="Launcher is missing: ${symbol_dollar}{delivery.directory}/bin/${symbol_dollar}{project.parent.artifactId}">
+                                            <condition>
+                                                <not>
+                                                    <available file="${symbol_dollar}{delivery.directory}/bin/${symbol_dollar}{project.parent.artifactId}" type="file" />
+                                                </not>
+                                            </condition>
+                                        </fail>
+                                        <delete dir="${symbol_dollar}{project.build.directory}/docker-context" quiet="true" />
+                                        <mkdir dir="${symbol_dollar}{project.build.directory}/docker-context/app" />
+                                        <mkdir dir="${symbol_dollar}{project.build.directory}/docker-context/libs" />
+                                        <exec executable="tar" failonerror="true" dir="${symbol_dollar}{delivery.directory}">
+                                            <arg value="-cf" />
+                                            <arg value="${symbol_dollar}{project.build.directory}/docker-context/app.tar" />
+                                            <arg value="--exclude=config.json" />
+                                            <arg value="--exclude=logback.xml" />
+                                            <arg value="--exclude=jvmArgs.txt" />
+                                            <arg value="." />
+                                        </exec>
+                                        <exec executable="tar" failonerror="true" dir="${symbol_dollar}{project.build.directory}/docker-context/app">
+                                            <arg value="-xf" />
+                                            <arg value="${symbol_dollar}{project.build.directory}/docker-context/app.tar" />
+                                        </exec>
+                                        <delete file="${symbol_dollar}{project.build.directory}/docker-context/app.tar" />
+                                        <exec executable="bash" failonerror="true">
+                                            <env key="DELIVERY_DIR" value="${symbol_dollar}{delivery.directory}" />
+                                            <env key="PARENT_ARTIFACT" value="${symbol_dollar}{project.parent.artifactId}" />
+                                            <env key="LIBS_DIR" value="${symbol_dollar}{project.build.directory}/docker-context/libs" />
+                                            <arg value="${symbol_dollar}{project.basedir}/copy-glibc-libs.sh" />
+                                        </exec>
+                                        <exec executable="docker" failonerror="true">
+                                            <arg value="build" />
+                                            <arg value="-f" />
+                                            <arg value="${symbol_dollar}{project.basedir}/Dockerfile" />
+                                            <arg value="-t" />
+                                            <arg value="${symbol_dollar}{project.artifactId}:${symbol_dollar}{project.version}" />
+                                            <arg value="${symbol_dollar}{project.build.directory}/docker-context" />
+                                        </exec>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
     <dependencies>
