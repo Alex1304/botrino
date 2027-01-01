@@ -25,9 +25,14 @@ package botrino.interaction.context;
 
 import botrino.interaction.InteractionService;
 import discord4j.core.event.domain.interaction.ModalSubmitInteractionEvent;
+import discord4j.core.object.component.CheckboxAction;
+import discord4j.core.object.component.CheckboxGroupAction;
+import discord4j.core.object.component.RadioGroupAction;
 import discord4j.core.object.entity.channel.MessageChannel;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Provides contextual information on a modal submit interaction.
@@ -42,6 +47,45 @@ public class ModalSubmitInteractionContext extends ComponentInteractionContext {
     @Override
     public ModalSubmitInteractionEvent event() {
         return (ModalSubmitInteractionEvent) super.event();
+    }
+
+    /**
+     * Returns the selected value of the radio group with the given custom id, if present.
+     *
+     * @param customId the custom id of the radio group
+     * @return the selected value, or empty if the component is absent
+     */
+    public Optional<String> getRadioValue(String customId) {
+        return event().getComponents(RadioGroupAction.class).stream()
+                .filter(component -> customId.equals(component.getCustomId()))
+                .findFirst()
+                .flatMap(RadioGroupAction::getValue);
+    }
+
+    /**
+     * Returns the selected values of the checkbox group with the given custom id, if present.
+     *
+     * @param customId the custom id of the checkbox group
+     * @return the selected values, or empty if the component is absent
+     */
+    public Optional<List<String>> getCheckboxGroupValues(String customId) {
+        return event().getComponents(CheckboxGroupAction.class).stream()
+                .filter(component -> customId.equals(component.getCustomId()))
+                .findFirst()
+                .flatMap(CheckboxGroupAction::getValues);
+    }
+
+    /**
+     * Returns the checked state of the checkbox with the given custom id, if present.
+     *
+     * @param customId the custom id of the checkbox
+     * @return the checked state, or empty if the component is absent
+     */
+    public Optional<Boolean> getCheckboxValue(String customId) {
+        return event().getComponents(CheckboxAction.class).stream()
+                .filter(component -> customId.equals(component.getCustomId()))
+                .findFirst()
+                .flatMap(CheckboxAction::getValue);
     }
 
     @Override

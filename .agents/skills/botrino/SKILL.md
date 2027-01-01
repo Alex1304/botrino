@@ -14,7 +14,7 @@ Maven multi-module library. Java 17 (`java.version` in the parent POM). Discord4
 - `archetype/` → Maven archetype that bootstraps a bot project.
 - `website/` → Docusaurus docs. Not a Java module.
 
-For services, config, extensions, or the Discord gateway, follow `botrino-services`. For commands, components, privileges, or cooldowns, follow `botrino-interactions`.
+For services, config, extensions, or the Discord gateway, follow `botrino-services`. For commands, components, privileges, or cooldowns, follow `botrino-interactions`. For tests, follow `botrino-testing`.
 
 ## Build
 

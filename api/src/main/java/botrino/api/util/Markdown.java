@@ -23,6 +23,7 @@
  */
 package botrino.api.util;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Set;
 
@@ -117,8 +118,7 @@ public final class Markdown {
     }
 
     /**
-     * Make a masked link using markdown. Note that this only works in Discord embed fields and descriptions, not in
-     * regular messages.
+     * Make a masked link using markdown.
      *
      * @param clickableText the text that should be clickable
      * @param url           the url to redirect to when the text is clicked
@@ -167,5 +167,119 @@ public final class Markdown {
      */
     public static String quote(String text) {
         return text.lines().map(line -> line.isBlank() ? line : "> " + line).collect(joining("\n"));
+    }
+
+    /**
+     * Formats the text as a heading. Level 1 uses {@code # }, level 2 {@code ## }, and level 3 {@code ### }.
+     *
+     * @param level the heading level (1, 2, or 3)
+     * @param text  the text to format
+     * @return the formatted text
+     */
+    public static String heading(int level, String text) {
+        return "#".repeat(level) + " " + text;
+    }
+
+    /**
+     * Formats the text as Discord subtext.
+     *
+     * @param text the text to format
+     * @return the formatted text
+     */
+    public static String subtext(String text) {
+        return "-# " + text;
+    }
+
+    /**
+     * Formats the text as a bullet list item.
+     *
+     * @param text the text to format
+     * @return the formatted text
+     */
+    public static String bullet(String text) {
+        return "- " + text;
+    }
+
+    /**
+     * Formats the text as a numbered list item starting at 1.
+     *
+     * @param text the text to format
+     * @return the formatted text
+     */
+    public static String numbered(String text) {
+        return "1. " + text;
+    }
+
+    /**
+     * Formats the text as an indented bullet list item (two spaces before the marker).
+     *
+     * @param text the text to format
+     * @return the formatted text
+     */
+    public static String indentedBullet(String text) {
+        return "  - " + text;
+    }
+
+    /**
+     * Formats the text as an indented numbered list item (two spaces before the marker).
+     *
+     * @param text the text to format
+     * @return the formatted text
+     */
+    public static String indentedNumbered(String text) {
+        return "  1. " + text;
+    }
+
+    /**
+     * Formats the text as a rest-of-message quote. The {@code >>> } marker is added once at the start; later lines are
+     * left unchanged.
+     *
+     * @param text the text to format
+     * @return the formatted text
+     */
+    public static String quoteRestOfMessage(String text) {
+        return ">>> " + text;
+    }
+
+    /**
+     * Formats an instant as a Discord timestamp.
+     *
+     * @param instant the instant to format
+     * @param style   the timestamp style
+     * @return the formatted timestamp in the form {@code <t:epochSecond:style>}
+     */
+    public static String timestamp(Instant instant, TimestampStyle style) {
+        return "<t:" + instant.getEpochSecond() + ":" + style.character() + ">";
+    }
+
+    /**
+     * Discord timestamp styles.
+     */
+    public enum TimestampStyle {
+
+        SHORT_TIME('t'),
+        MEDIUM_TIME('T'),
+        SHORT_DATE('d'),
+        LONG_DATE('D'),
+        LONG_DATE_SHORT_TIME('f'),
+        FULL_DATE_SHORT_TIME('F'),
+        SHORT_DATE_SHORT_TIME('s'),
+        SHORT_DATE_MEDIUM_TIME('S'),
+        RELATIVE_TIME('R');
+
+        private final char character;
+
+        TimestampStyle(char character) {
+            this.character = character;
+        }
+
+        /**
+         * The style letter Discord uses in {@code <t:epochSecond:style>}.
+         *
+         * @return the style character
+         */
+        public char character() {
+            return character;
+        }
     }
 }

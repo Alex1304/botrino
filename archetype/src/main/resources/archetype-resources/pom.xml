@@ -26,7 +26,7 @@
         <plugin.resources.version>3.3.1</plugin.resources.version>
         <plugin.antrun.version>3.1.0</plugin.antrun.version>
         <botrino.version>${project.version}</botrino.version>
-        <reactor.version>2025.0.1</reactor.version>
+        <reactor.version>2025.0.10</reactor.version>
         <logback.version>1.5.23</logback.version>
         <delivery.name>\${symbol_dollar}{project.parent.artifactId}-\${symbol_dollar}{project.version}</delivery.name>
         <delivery.directory>\${symbol_dollar}{project.build.directory}/\${symbol_dollar}{delivery.name}</delivery.directory>

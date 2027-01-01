@@ -94,7 +94,6 @@ public final class MessageUtils {
                 .componentsOrNull(spec.components().toOptional().orElse(null))
                 .allowedMentionsOrNull(spec.allowedMentions().toOptional().orElse(null))
                 .files(spec.files())
-                .fileSpoilers(spec.fileSpoilers())
                 .attachments(Possible.of(Optional.of(List.of())))
                 .build();
     }
@@ -129,7 +128,6 @@ public final class MessageUtils {
                 .allowedMentions(spec.allowedMentions())
                 .tts(spec.ttsOrElse(false))
                 .files(spec.files())
-                .fileSpoilers(spec.fileSpoilers())
                 .build();
     }
 
@@ -146,7 +144,6 @@ public final class MessageUtils {
                 .componentsOrNull(spec.components().toOptional().orElse(null))
                 .allowedMentionsOrNull(spec.allowedMentions().toOptional().orElse(null))
                 .files(spec.files())
-                .fileSpoilers(spec.fileSpoilers())
                 .attachments(Possible.of(Optional.of(List.of())))
                 .build();
     }
@@ -165,7 +162,6 @@ public final class MessageUtils {
                 .allowedMentions(spec.allowedMentions())
                 .tts(spec.tts().toOptional().orElse(false))
                 .files(spec.files())
-                .fileSpoilers(spec.fileSpoilers())
                 .build();
     }
 }

@@ -200,6 +200,10 @@ public final class ChatInputCommandGrammar<T> {
                                 .build())
                         .toList());
             }
+            if (optionAnnot.type() == ApplicationCommandOption.Type.ATTACHMENT
+                    && optionAnnot.fileTypes().length > 0) {
+                builder.fileTypes(List.of(optionAnnot.fileTypes()));
+            }
             list.add(builder.build());
         }
         return list;
@@ -266,6 +270,14 @@ public final class ChatInputCommandGrammar<T> {
          * @return an array of channel types
          */
         Channel.Type[] channelTypes() default {};
+
+        /**
+         * The file types accepted, if this option is of type {@link ApplicationCommandOption.Type#ATTACHMENT}. Default
+         * empty. Emitted only for attachment options when non-empty.
+         *
+         * @return an array of file types
+         */
+        String[] fileTypes() default {};
     }
 
     /**
