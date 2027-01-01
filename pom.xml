@@ -77,10 +77,10 @@
         <plugin.source.version>3.3.1</plugin.source.version>
         <plugin.surefire.version>3.2.5</plugin.surefire.version>
         <immutables.version>2.12.0</immutables.version>
-        <jackson.version>2.20.1</jackson.version>
-        <discord4j.version>3.3.0</discord4j.version>
-        <rdi.version>1.2.0</rdi.version>
-        <reactor.version>2025.0.1</reactor.version>
+        <jackson.version>2.23.1</jackson.version>
+        <discord4j.version>3.3.5</discord4j.version>
+        <rdi.version>1.2.1</rdi.version>
+        <reactor.version>2025.0.10</reactor.version>
         <logback.version>1.5.23</logback.version>
         <junit.version>6.1.0-M1</junit.version>
     </properties>
