@@ -41,8 +41,9 @@ public class Launcher {
         }
         command.add("-p");
         command.add(containerMode ? javaHome.resolve("modules").toString() : "modules");
+        var classpathDir = containerMode ? javaHome.resolve("classpath") : Path.of("classpath");
         command.add("-cp");
-        command.add(".");
+        command.add("." + System.getProperty("path.separator") + classpathDir.resolve("*"));
         command.add("--add-modules=ALL-MODULE-PATH");
         command.add("-m");
         command.add("${package}/${package}.Main");

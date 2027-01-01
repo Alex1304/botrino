@@ -74,6 +74,12 @@
                         <include>Dockerfile</include>
                     </includes>
                 </fileSet>
+                <fileSet filtered="false" encoding="UTF-8">
+                    <directory></directory>
+                    <includes>
+                        <include>Dockerfile.builder</include>
+                    </includes>
+                </fileSet>
             </fileSets>
         </module>
     </modules>

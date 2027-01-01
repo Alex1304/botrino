@@ -32,6 +32,8 @@
         <delivery.directory>\${symbol_dollar}{project.build.directory}/\${symbol_dollar}{delivery.name}</delivery.directory>
         <app.build.directory>\${symbol_dollar}{project.basedir}/../app/target</app.build.directory>
         <jlink.jdk>\${symbol_dollar}{java.home}</jlink.jdk>
+        <jlink.jdk.version>17.0.21.1+2</jlink.jdk.version>
+        <jlink.jdk.sha256>0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4</jlink.jdk.sha256>
     </properties>
 
     <build>
@@ -106,6 +108,20 @@
                             <goals>
                                 <goal>copy-dependencies</goal>
                             </goals>
+                            <configuration>
+                                <excludeGroupIds>moe.kyokobot.libdave</excludeGroupIds>
+                            </configuration>
+                        </execution>
+                        <execution>
+                            <id>copy-classpath-dependencies</id>
+                            <phase>package</phase>
+                            <goals>
+                                <goal>copy-dependencies</goal>
+                            </goals>
+                            <configuration>
+                                <includeGroupIds>moe.kyokobot.libdave</includeGroupIds>
+                                <outputDirectory>\${symbol_dollar}{project.build.directory}/classpath</outputDirectory>
+                            </configuration>
                         </execution>
                     </executions>
                 </plugin>

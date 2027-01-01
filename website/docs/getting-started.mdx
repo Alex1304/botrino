@@ -52,6 +52,8 @@ myproject
 │           └── resources
 │               └── AppStrings.properties
 ├── delivery
+│   ├── Dockerfile
+│   ├── Dockerfile.builder
 │   └── pom.xml
 ├── launcher
 │   ├── pom.xml
@@ -70,8 +72,10 @@ myproject
   with a main method, an example command and an example service. It also shows how to externalize strings via
   a `.properties` files in the root of `src/main/resources`, and a class `Strings` containing constants to reference
   them. The `src/main/external-resources` directory contains the configuration files necessary to run the bot.
-* The `delivery/` directory only contains a `pom.xml` that is capable of generating a runtime image of the bot
-  application using the `jlink` utility, bundled with the JDK 17.
+* The `delivery/` directory builds a runtime image of the bot with `jlink`. `Dockerfile.builder` is the script that
+  downloads the JDK and runs `jlink` inside Debian; edit that file after generation. The JDK build is the
+  `jlink.jdk.version` property in the parent `pom.xml` (`jlink.jdk.sha256` is the archive checksum). `Dockerfile` is
+  the image that runs the bot.
 * The `launcher` directory contains the module used by `delivery` to create a basic launcher for the runtime image.
 * The `pom.xml` which configures the project by importing the libraries and configuring the multi-module build.
 
@@ -267,6 +271,10 @@ This command will produce a `.zip` file found in `delivery/target` directory. Yo
 environment, and just run `./bin/<launcher name>`. `<launcher name>` by default corresponds to the `artifactId` of your
 project.
 
+The launcher keeps `.` on the classpath, so `logback.xml` in the working directory is still found. A `classpath`
+directory holds jars that would conflict on the module path, and the launcher appends it (`classpath/*`, or the image
+path when running in Docker). More jars can be added there later.
+
 :::info
 By default, the application will be attached to the current command line window, meaning the bot would disconnect if you
 close the terminal. You can run the application with the `--detached` flag to launch the bot in the background. You can
@@ -278,6 +286,9 @@ To build a Docker image instead of (or in addition to) the zip, activate the `do
 ```
 mvn package -Pdocker
 ```
+
+The image build copies `delivery/Dockerfile.builder`. Change that script if the Debian `jlink` steps need to differ.
+The JDK it downloads comes from `jlink.jdk.version` and `jlink.jdk.sha256` in the parent `pom.xml`, not from the script.
 
 You can combine profiles with `-Pzip,docker`. The image does not include `config.json`, `jvmArgs.txt`, or
 `logback.xml`; those files stay on the host. Run the container in the foreground with `--batch-mode` (the image default)
