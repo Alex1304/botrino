@@ -263,7 +263,8 @@ Find the table below for reference regarding version dependencies (a dash means 
 
 | Botrino version | JDK    | Discord4J version | Reactor version | RDI version |
 |-----------------|--------|-------------------|-----------------|-------------|
-| **v1.2.0**      | -      | v3.3.0            | v3.8.1          | v1.2.0      |
+| **v1.3.0**      | -      | v3.3.5            | BOM 2025.0.10   | v1.2.1      |
+| **v1.2.0**      | -      | v3.3.0            | BOM 2025.0.1    | v1.2.0      |
 | **v1.1.0**      | **17** | v3.2.6            | v3.4.28         | -           |
 | v1.0.5          | -      | v3.2.3            | -               | -           |
 | v1.0.4          | -      | v3.2.2            | v3.4.13         | -           |
